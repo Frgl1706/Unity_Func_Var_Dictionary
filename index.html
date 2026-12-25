@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unity C# Script Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@300;400;500;700&family=M+PLUS+1p:wght@100;300;400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style>
+:root {
+  --bg-glass: rgba(15, 23, 42, 0.56);
+  --bg-glass-strong: rgba(15, 23, 42, 0.78);
+  --bg-glass-soft: rgba(255, 255, 255, 0.06);
+  --border-glass: rgba(255, 255, 255, 0.16);
+  --border-highlight: rgba(56, 189, 248, 0.55);
+  --text-main: #f8fafc;
+  --text-sub: rgba(226, 232, 240, 0.78);
+  --text-muted: rgba(148, 163, 184, 0.75);
+  --accent: #38bdf8;
+  --accent-var: #34d399;
+  --accent-warn: #fbbf24;
+  --sidebar-w: 268px;
+  --sidebar-w-collapsed: 76px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: 'M PLUS 1p', sans-serif;
+  color: var(--text-main);
+  background: #070b14;
+  overflow: hidden;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+  vertical-align: middle;
+}
+
+/* Tab-specific Web background layer */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  transition: background-image 0.55s ease, transform 0.9s var(--ease-spring), opacity 0.5s ease;
+  transform: scale(1.04);
+  filter: brightness(0.42) saturate(1.15);
+}
+.bg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(52, 211, 153, 0.12), transparent 50%),
+    linear-gradient(135deg, rgba(7, 11, 20, 0.65), rgba(15, 23, 42, 0.58));
+  pointer-events: none;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* Collapsible Left Sidebar with Easing Animation */
+.sidebar {
+  width: var(--sidebar-w);
+  height: 100%;
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-right: 1px solid var(--border-glass);
+  display: flex;
+  flex-direction: column;
+  transition: width 0.48s var(--ease-spring);
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
+}
+.sidebar.collapsed {
+  width: var(--sidebar-w-collapsed);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 70px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.brand-icon {
+  font-size: 28px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  transition: opacity 0.25s ease, transform 0.35s var(--ease-spring);
+}
+.brand-title {
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+.brand-sub {
+  font-weight: 100;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-sub);
+  margin-top: 2px;
+}
+.sidebar.collapsed .brand-text {
+  opacity: 0;
+  transform: translateX(-12px);
+  pointer-events: none;
+}
+
+.toggle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-glass);
+  background: var(--bg-glass-soft);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s, transform 0.35s var(--ease-spring);
+}
+.toggle-btn:hover {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--border-highlight);
+}
+.sidebar.collapsed .toggle-btn {
+  transform: rotate(180deg);
+}
+
+.nav-section-label {
+  padding: 14px 18px 6px;
+  font-size: 10px;
+  font-weight: 100;
+  letter-spacing: 0.22em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity 0.2s ease;
+}
+.sidebar.collapsed .nav-section-label {
+  opacity: 0;
+  height: 0;
+  padding: 6px 0 0;
+}
+
+.nav-list {
+  list-style: none;
+  padding: 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  color: var(--text-sub);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: all 0.24s var(--ease-spring);
+  font-weight: 500;
+  font-size: 13.5px;
+}
+.nav-item .material-symbols-outlined {
+  font-size: 21px;
+  flex-shrink: 0;
+}
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(56, 189, 248, 0.08));
+  color: #fff;
+  border-color: var(--border-highlight);
+  box-shadow: 0 4px 18px rgba(56, 189, 248, 0.18);
+  font-weight: 700;
+}
+.nav-label {
+  transition: opacity 0.2s ease;
+}
+.sidebar.collapsed .nav-label {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 12px 10px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Main Workspace */
+.main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 20px 26px;
+  gap: 16px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-glass);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+}
+.page-heading {
+  display: flex;
+  flex-direction: column;
+}
+.page-title {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.page-subtitle {
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--text-sub);
+  margin-top: 2px;
+}
+
+.dict-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-sub);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.dict-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-var);
+  box-shadow: 0 0 10px var(--accent-var);
+}
+
+/* Split Reference Grid */
+.content-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  min-height: 0;
+}
+
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid var(--border-glass);
+  border-radius: 18px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.26);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.list-controls {
+  padding: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.search-box input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-family: 'M PLUS 1p', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+}
+.search-box input::placeholder {
+  color: var(--text-muted);
+}
+
+.kind-filters {
+  display: flex;
+  gap: 6px;
+}
+.filter-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-sub);
+  font-family: 'M PLUS 1p', sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: var(--border-highlight);
+  color: #fff;
+  font-weight: 700;
+}
+
+.item-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.item-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  transition: all 0.2s var(--ease-spring);
+}
+.item-card:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateX(3px);
+}
+.item-card.selected {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--border-highlight);
+}
+.item-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.item-name {
+  font-family: 'M PLUS 1 Code', monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+  word-break: break-all;
+}
+.badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+.badge-fn {
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.badge-var {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.item-summary {
+  font-size: 11.5px;
+  font-weight: 300;
+  color: var(--text-sub);
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+/* Detail View */
+.detail-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px;
+  position: relative;
+}
+.watermark-num {
+  position: absolute;
+  top: 10px;
+  right: 26px;
+  font-size: 96px;
+  font-weight: 100;
+  color: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+  line-height: 1;
+}
+.detail-title {
+  font-family: 'M PLUS 1 Code', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 8px;
+  word-break: break-word;
+}
+.detail-sig {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  font-family: 'M PLUS 1 Code', monospace;
+  font-size: 13px;
+  color: #7dd3fc;
+  overflow-x: auto;
+}
+.section-h {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+  margin: 22px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.detail-body {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.75;
+  color: var(--text-sub);
+}
+.caution-box {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fde68a;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.code-wrap {
+  position: relative;
+  margin-top: 8px;
+}
+.code-block {
+  padding: 16px 18px;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  font-family: 'M PLUS 1 Code', monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-family: 'M PLUS 1p', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.copy-btn:hover {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: var(--border-highlight);
+}
+
+/* Single-page views (Settings / Terms) */
+.single-view {
+  flex: 1;
+  overflow-y: auto;
+  padding: 26px 30px;
+  display: none;
+}
+.single-view.active {
+  display: block;
+}
+.setting-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.setting-card h3 {
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.setting-card p {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--text-sub);
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-highlight);
+  background: rgba(56, 189, 248, 0.2);
+  color: #fff;
+  font-family: 'M PLUS 1p', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+  margin-right: 8px;
+}
+.btn-primary:hover {
+  background: rgba(56, 189, 248, 0.34);
+}
+
+/* Live Tooltip */
+.tooltip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.15s ease, transform 0.18s var(--ease-spring);
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #f8fafc;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 400;
+  max-width: 260px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+.tooltip.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.45); }
+</style>
+</head>
+<body>
+
+<div class="bg-layer" id="bgLayer"></div>
+<div class="bg-overlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <span class="material-symbols-outlined brand-icon">deployed_code</span>
+        <div class="brand-text">
+          <span class="brand-title">UNITY SCRIPT</span>
+          <span class="brand-sub">C# API REFERENCE</span>
+        </div>
+      </div>
+      <button class="toggle-btn" id="toggleSidebar" data-tip="サイドバーを展開・縮小します">
+        <span class="material-symbols-outlined">left_panel_close</span>
+      </button>
+    </div>
+
+    <div class="nav-section-label">API CATEGORIES</div>
+    <ul class="nav-list" id="mainNav">
+      <li class="nav-item active" data-tab="vector" data-tip="Vector3・Mathf などのベクトル・数学演算">
+        <span class="material-symbols-outlined">calculate</span>
+        <span class="nav-label">Vector3 / 数学演算</span>
+      </li>
+      <li class="nav-item" data-tab="transform" data-tip="Transform・Quaternion の空間移動と回転">
+        <span class="material-symbols-outlined">3d_rotation</span>
+        <span class="nav-label">Transform / 空間移動</span>
+      </li>
+      <li class="nav-item" data-tab="physics" data-tip="Physics・Rigidbody・Raycast などの物理制御">
+        <span class="material-symbols-outlined">sports_volleyball</span>
+        <span class="nav-label">Physics / 物理・衝突</span>
+      </li>
+      <li class="nav-item" data-tab="lifecycle" data-tip="MonoBehaviour・GameObject の基本構造">
+        <span class="material-symbols-outlined">cycle</span>
+        <span class="nav-label">Lifecycle / 基本構造</span>
+      </li>
+      <li class="nav-item" data-tab="coroutine" data-tip="Coroutine・Time・Awaitable の時間制御">
+        <span class="material-symbols-outlined">schedule</span>
+        <span class="nav-label">Coroutine / 時間制御</span>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="nav-section-label">SYSTEM</div>
+      <ul class="nav-list">
+        <li class="nav-item" data-tab="settings" data-tip="言語設定と外部辞書ファイルの読み込み">
+          <span class="material-symbols-outlined">language</span>
+          <span class="nav-label">言語設定</span>
+        </li>
+        <li class="nav-item" data-tab="terms" data-tip="このリファレンスの利用規約を表示">
+          <span class="material-symbols-outlined">gavel</span>
+          <span class="nav-label">利用規約</span>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="page-heading">
+        <h1 class="page-title" id="pageTitle">Vector3 / 数学演算</h1>
+        <p class="page-subtitle" id="pageSubtitle">function.unitydic / var.unitydic 対応インタラクティブ辞書</p>
+      </div>
+      <div class="dict-status" id="dictStatus" data-tip="読み込まれている外部辞書ファイルの状態と件数">
+        <span class="dict-dot"></span>
+        <span id="dictStatusText">読込待機中...</span>
+      </div>
+    </header>
+
+    <section class="content-grid" id="referenceView">
+      <div class="glass-panel">
+        <div class="list-controls">
+          <div class="search-box">
+            <span class="material-symbols-outlined" style="font-size:18px;color:var(--text-muted)">search</span>
+            <input type="text" id="searchInput" placeholder="関数・変数名で絞り込み..." data-tip="名前や説明文からリアルタイム検索します">
+          </div>
+          <div class="kind-filters">
+            <button class="filter-btn active" data-kind="all" data-tip="関数と変数をすべて表示">すべて</button>
+            <button class="filter-btn" data-kind="function" data-tip="function.unitydic の関数のみ表示">関数</button>
+            <button class="filter-btn" data-kind="variable" data-tip="var.unitydic の変数・プロパティのみ表示">変数</button>
+          </div>
+        </div>
+        <div class="item-list" id="itemList"></div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="detail-scroll" id="detailPane">
+          <p class="detail-body">左のリストから関数または変数を選択してください。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-panel single-view" id="settingsView">
+      <div class="setting-card">
+        <h3><span class="material-symbols-outlined">translate</span> 表示言語 / Language Settings</h3>
+        <p>インターフェースの表示言語を切り替えます。</p>
+        <div>
+          <button class="btn-primary" onclick="setLang('ja')" data-tip="UIを日本語で表示します">日本語 (JA)</button>
+          <button class="btn-primary" onclick="setLang('en')" data-tip="Switch UI labels to English">English (EN)</button>
+        </div>
+      </div>
+      <div class="setting-card">
+        <h3><span class="material-symbols-outlined">folder_open</span> 外部辞書ファイル読み込み (function.unitydic / var.unitydic)</h3>
+        <p>HTTPサーバー経由では同一フォルダの <code>function.unitydic</code> と <code>var.unitydic</code> を自動読み込みします。ローカル直開き（<code>file://</code>）の場合は、下のボタンからファイルを選択して上書き読み込みできます。</p>
+        <div>
+          <input type="file" id="fnFileInput" accept=".unitydic,.json" style="display:none">
+          <input type="file" id="varFileInput" accept=".unitydic,.json" style="display:none">
+          <button class="btn-primary" onclick="document.getElementById('fnFileInput').click()" data-tip="ローカルの function.unitydic を読み込みます">
+            <span class="material-symbols-outlined">upload_file</span> function.unitydic を読込
+          </button>
+          <button class="btn-primary" onclick="document.getElementById('varFileInput').click()" data-tip="ローカルの var.unitydic を読み込みます">
+            <span class="material-symbols-outlined">upload_file</span> var.unitydic を読込
+          </button>
+          <button class="btn-primary" onclick="loadExternalDictionaries()" data-tip="fetch() で外部辞書を再取得します">
+            <span class="material-symbols-outlined">refresh</span> 再読み込み
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-panel single-view" id="termsView">
+      <div class="setting-card">
+        <h3><span class="material-symbols-outlined">gavel</span> 利用規約 / Terms of Service</h3>
+        <p>本リファレンスツールは、Unity C# スクリプトの学習・開発効率化を目的としたリファレンスUIです。収録されているサンプルコードは個人・商用を問わず自由に改変・利用できます。</p>
+      </div>
+      <div class="setting-card">
+        <h3><span class="material-symbols-outlined">info</span> 外部ファイル構成について</h3>
+        <p>関数辞書は <code>function.unitydic</code>、変数辞書は <code>var.unitydic</code>（JSON配列形式）として分離されています。背景画像は外部Webリソースを参照しています。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const FALLBACK_FUNCTIONS = [{"id": "vec_distance", "name": "Vector3.Distance", "kind": "function", "category": "vector", "signature": "public static float Distance(Vector3 a, Vector3 b);", "summary": "2点間のユークリッド距離を返します。", "description": "Vector3.Distance(a, b) は (a - b).magnitude と同義で、2つの座標間の直線距離を float で算出します。", "caution": "内部で平方根 (Sqrt) を計算するため、単なる距離比較には (a - b).sqrMagnitude を使用する方が高速です。", "code": "float dist = Vector3.Distance(player.position, enemy.position);\nif (dist < 5.0f) { Engage(); }"}, {"id": "vec_dot", "name": "Vector3.Dot", "kind": "function", "category": "vector", "signature": "public static float Dot(Vector3 lhs, Vector3 rhs);", "summary": "2つのベクトルの内積（スカラー値）を計算します。", "description": "正規化済みベクトル同士なら、完全に同じ向きで 1、直交で 0、真逆で -1 を返します。視界判定や前後判定の基盤になります。", "caution": "正規化されていないベクトルを渡すと長さの積が掛かるため、角度判定には必ず .normalized を使用してください。", "code": "Vector3 toTarget = (target.position - transform.position).normalized;\nfloat dot = Vector3.Dot(transform.forward, toTarget);\nbool isInFront = dot > 0.5f;"}, {"id": "vec_cross", "name": "Vector3.Cross", "kind": "function", "category": "vector", "signature": "public static Vector3 Cross(Vector3 lhs, Vector3 rhs);", "summary": "2つのベクトルに直交する外積ベクトルを返します。", "description": "左手座標系（Unity標準）に従い、2つのベクトルが張る平面の法線ベクトルや、左右どちら側に目標があるかの判定に利用します。", "caution": "引数の順序を入れ替えると結果の符号（向き）が反転します。", "code": "Vector3 normal = Vector3.Cross(edge1, edge2).normalized;"}, {"id": "vec_lerp", "name": "Vector3.Lerp", "kind": "function", "category": "vector", "signature": "public static Vector3 Lerp(Vector3 a, Vector3 b, float t);", "summary": "2点間を係数 t (0〜1) で線形補間します。", "description": "t=0 で a、t=1 で b を返し、中間値で滑らかに位置やベクトルを遷移させます。", "caution": "Update内で現在値に対して Time.deltaTime を直接渡すと減衰曲線（指数移動平均）になり、厳密な等速移動にはなりません。", "code": "transform.position = Vector3.Lerp(startPos, endPos, elapsed / duration);"}, {"id": "vec_lerp_unclamped", "name": "Vector3.LerpUnclamped", "kind": "function", "category": "vector", "signature": "public static Vector3 LerpUnclamped(Vector3 a, Vector3 b, float t);", "summary": "t を [0, 1] に制限せず線形補間（外挿含む）します。", "description": "t が 1 を超える、または 0 未満の値をとるアニメーションカーブのオーバーシュート演出などに適しています。", "caution": "t の範囲制限がないため、意図しない遠方へ飛ぶバグに注意してください。", "code": "float curveVal = bounceCurve.Evaluate(t);\nVector3 pos = Vector3.LerpUnclamped(a, b, curveVal);"}, {"id": "vec_slerp", "name": "Vector3.Slerp", "kind": "function", "category": "vector", "signature": "public static Vector3 Slerp(Vector3 a, Vector3 b, float t);", "summary": "2つの方向ベクトル間を球面線形補間します。", "description": "直線補間ではなく円弧を描くように補間するため、太陽の軌道や視線方向の滑らかな旋回に向いています。", "caution": "Lerp より三角関数演算が多く計算コストが高めです。", "code": "Vector3 dir = Vector3.Slerp(startDir, targetDir, t);"}, {"id": "vec_movetowards", "name": "Vector3.MoveTowards", "kind": "function", "category": "vector", "signature": "public static Vector3 MoveTowards(Vector3 current, Vector3 target, float maxDistanceDelta);", "summary": "現在地から目標地点へ最大移動量 maxDistanceDelta だけ近づけます。", "description": "目標地点を通り過ぎることなく正確に到達できるため、追尾弾や移動プラットフォームの制御に最適です。", "caution": "第3引数には必ず速度 × Time.deltaTime を渡してください。", "code": "transform.position = Vector3.MoveTowards(transform.position, targetPos, speed * Time.deltaTime);"}, {"id": "vec_smoothdamp", "name": "Vector3.SmoothDamp", "kind": "function", "category": "vector", "signature": "public static Vector3 SmoothDamp(Vector3 current, Vector3 target, ref Vector3 currentVelocity, float smoothTime);", "summary": "バネダンパーモデルのように滑らかに目標値へ減衰追従させます。", "description": "カメラ追従などで急激な加減速を抑え、自然な慣性を持たせたい場合に使用します。", "caution": "currentVelocity 変数はメソッド外（フィールド等）に保持して ref で渡す必要があります。", "code": "private Vector3 vel = Vector3.zero;\nvoid LateUpdate() {\n  transform.position = Vector3.SmoothDamp(transform.position, target.position, ref vel, 0.25f);\n}"}, {"id": "vec_angle", "name": "Vector3.Angle", "kind": "function", "category": "vector", "signature": "public static float Angle(Vector3 from, Vector3 to);", "summary": "2つのベクトル間の角度（度数法 0〜180）を返します。", "description": "方向ベクトルのなす角を度数で取得できます。常に正の値（最小角）を返します。", "caution": "左右の符号付き角度が必要な場合は Vector3.SignedAngle を使用してください。", "code": "float angle = Vector3.Angle(transform.forward, targetDir);"}, {"id": "vec_signedangle", "name": "Vector3.SignedAngle", "kind": "function", "category": "vector", "signature": "public static float SignedAngle(Vector3 from, Vector3 to, Vector3 axis);", "summary": "指定軸を基準とした符号付き角度（-180〜180度）を返します。", "description": "時計回り・反時計回りのどちらにどれだけ回転すべきかを直接判定できます。", "caution": "基準軸 axis には通常 Vector3.up を指定します。", "code": "float turnAngle = Vector3.SignedAngle(transform.forward, targetDir, Vector3.up);"}, {"id": "vec_project", "name": "Vector3.Project", "kind": "function", "category": "vector", "signature": "public static Vector3 Project(Vector3 vector, Vector3 onNormal);", "summary": "ベクトルを別のベクトル方向へ正射影します。", "description": "坂道に沿った速度成分の抽出や、特定軸方向の移動量を取り出す際に有効です。", "caution": "onNormal がゼロベクトルの場合は Vector3.zero を返します。", "code": "Vector3 forwardVel = Vector3.Project(rb.linearVelocity, transform.forward);"}, {"id": "vec_projectonplane", "name": "Vector3.ProjectOnPlane", "kind": "function", "category": "vector", "signature": "public static Vector3 ProjectOnPlane(Vector3 vector, Vector3 planeNormal);", "summary": "指定された法線を持つ平面上にベクトルを投影します。", "description": "カメラの前方ベクトルを地面の法線平面に投影し、水平移動方向を求める際によく使われます。", "caution": "planeNormal は正規化されていると精度が安定します。", "code": "Vector3 groundMove = Vector3.ProjectOnPlane(camForward, hit.normal).normalized;"}, {"id": "vec_reflect", "name": "Vector3.Reflect", "kind": "function", "category": "vector", "signature": "public static Vector3 Reflect(Vector3 inDirection, Vector3 inNormal);", "summary": "法線ベクトルを基準に反射ベクトルを計算します。", "description": "跳弾、レーザー反射、ビリヤードの挙動などを物理演算なしで実装できます。", "caution": "inNormal は必ず正規化（magnitude == 1）されたベクトルを渡してください。", "code": "Vector3 bounceDir = Vector3.Reflect(incomingDir, hit.normal);"}, {"id": "vec_clampmagnitude", "name": "Vector3.ClampMagnitude", "kind": "function", "category": "vector", "signature": "public static Vector3 ClampMagnitude(Vector3 vector, float maxLength);", "summary": "ベクトルの長さを maxLength 以下に制限します。", "description": "斜め移動時に移動ベクトルが √2 倍になる現象を防ぎ、最大速度を均一化するのに不可欠です。", "caution": "長さが maxLength 未満の場合は元のベクトルがそのまま返ります。", "code": "Vector3 input = new Vector3(Input.GetAxisRaw(\"Horizontal\"), 0, Input.GetAxisRaw(\"Vertical\"));\ninput = Vector3.ClampMagnitude(input, 1.0f);"}, {"id": "vec_normalize", "name": "Vector3.Normalize", "kind": "function", "category": "vector", "signature": "public static Vector3 Normalize(Vector3 value);", "summary": "向きを保ったまま長さ 1 の単位ベクトルを返します。", "description": "ゼロベクトルを渡した場合は安全に Vector3.zero を返します。", "caution": "元のベクトル自体を書き換えるインスタンスメソッド版（vec.Normalize()）と混同しないよう注意してください。", "code": "Vector3 dir = Vector3.Normalize(targetPos - originPos);"}, {"id": "vec_scale", "name": "Vector3.Scale", "kind": "function", "category": "vector", "signature": "public static Vector3 Scale(Vector3 a, Vector3 b);", "summary": "2つのベクトルの各成分（x, y, z）同士を掛け合わせます。", "description": "特定の軸だけをゼロに潰したり、非均一スケールを適用したりできます。", "caution": "内積や外積ではなく、アダマール積（要素ごとの乗算）です。", "code": "Vector3 flatPos = Vector3.Scale(transform.position, new Vector3(1f, 0f, 1f));"}, {"id": "mathf_lerp", "name": "Mathf.Lerp", "kind": "function", "category": "vector", "signature": "public static float Lerp(float a, float b, float t);", "summary": "2つの浮動小数点数間を t (0〜1) で線形補間します。", "description": "UIゲージの増減、音量フェード、カメラFOVの補間など幅広く使用されます。", "caution": "t は自動的に 0〜1 の間にクランプされます。", "code": "currentHp = Mathf.Lerp(currentHp, targetHp, Time.deltaTime * 10f);"}, {"id": "mathf_clamp", "name": "Mathf.Clamp", "kind": "function", "category": "vector", "signature": "public static float Clamp(float value, float min, float max);", "summary": "値を最小値 min と最大値 max の範囲内に収めます。", "description": "HPの上下限制限、カメラのピッチ角制限、画面端での座標制限などに必須です。", "caution": "min > max にならないよう注意してください。", "code": "pitch = Mathf.Clamp(pitch - mouseY, -80f, 80f);"}, {"id": "mathf_clamp01", "name": "Mathf.Clamp01", "kind": "function", "category": "vector", "signature": "public static float Clamp01(float value);", "summary": "値を 0.0f から 1.0f の範囲にクランプします。", "description": "進行度やアルファ値、正規化パラメータの安全化に最も頻繁に使われます。", "caution": "Mathf.Clamp(value, 0f, 1f) の高速な専用版です。", "code": "float progress = Mathf.Clamp01(elapsedTime / totalTime);"}, {"id": "mathf_pingpong", "name": "Mathf.PingPong", "kind": "function", "category": "vector", "signature": "public static float PingPong(float t, float length);", "summary": "0 から length の間を往復する値を返します。", "description": "点滅エフェクトや往復移動ギミックを三角関数なしでシンプルに記述できます。", "caution": "t は常に増加し続ける値（Time.time など）を渡します。", "code": "float alpha = Mathf.PingPong(Time.time * 2f, 1f);"}, {"id": "mathf_repeat", "name": "Mathf.Repeat", "kind": "function", "category": "vector", "signature": "public static float Repeat(float t, float length);", "summary": "値を 0 から length の範囲でループさせます。", "description": "負の値に対しても正の周期値を返すため、角度の正規化やテクスチャスクロールに適しています。", "caution": "C# の % 演算子と異なり、負数でも 0〜length の間に収まります。", "code": "float loopedAngle = Mathf.Repeat(angle, 360f);"}, {"id": "mathf_approximately", "name": "Mathf.Approximately", "kind": "function", "category": "vector", "signature": "public static bool Approximately(float a, float b);", "summary": "2つの浮動小数点数がほぼ等しいかを誤差許容で判定します。", "description": "float の丸め誤差による == 比較の失敗を回避するための標準関数です。", "caution": "大きな数値同士の比較では許容誤差が相対的に大きくなる点に留意してください。", "code": "if (Mathf.Approximately(velocity.x, 0f)) { velocity.x = 0f; }"}, {"id": "mathf_movetowards", "name": "Mathf.MoveTowards", "kind": "function", "category": "vector", "signature": "public static float MoveTowards(float current, float target, float maxDelta);", "summary": "現在値を目標値へ最大変化量 maxDelta だけ近づけます。", "description": "スピードの加減速やフェード値を一定レートで変化させる際に使用します。", "caution": "maxDelta に負の値を渡すと目標から遠ざかります。", "code": "speed = Mathf.MoveTowards(speed, maxSpeed, accel * Time.deltaTime);"}, {"id": "mathf_smoothstep", "name": "Mathf.SmoothStep", "kind": "function", "category": "vector", "signature": "public static float SmoothStep(float from, float to, float t);", "summary": "開始と終了で緩急がつくエルミート補間を行います。", "description": "線形補間よりも機械的でない自然なイージングを1行で実装できます。", "caution": "t は 0〜1 の間にクランプされます。", "code": "float y = Mathf.SmoothStep(0f, 5f, t);"}, {"id": "mathf_perlinnoise", "name": "Mathf.PerlinNoise", "kind": "function", "category": "vector", "signature": "public static float PerlinNoise(float x, float y);", "summary": "2次元パーリンノイズ値（概ね 0.0〜1.0）を生成します。", "description": "自然なカメラ手ブレ、地形の自動生成、炎の揺らぎ表現などに活用されます。", "caution": "整数座標のみを渡すと同じ値になりやすいため、小数の係数を掛けてサンプリングしてください。", "code": "float shake = (Mathf.PerlinNoise(Time.time * 15f, 0f) - 0.5f) * 2f;"}, {"id": "tr_translate", "name": "Transform.Translate", "kind": "function", "category": "transform", "signature": "public void Translate(Vector3 translation, Space relativeTo = Space.Self);", "summary": "指定した移動量だけオブジェクトを移動させます。", "description": "デフォルトではローカル座標系（Space.Self）を基準に移動し、Space.World でワールド基準になります。", "caution": "Rigidbody が付いている物理オブジェクトの移動には使用せず、Rigidbody.MovePosition を使ってください。", "code": "transform.Translate(Vector3.forward * moveSpeed * Time.deltaTime, Space.Self);"}, {"id": "tr_rotate", "name": "Transform.Rotate", "kind": "function", "category": "transform", "signature": "public void Rotate(Vector3 eulers, Space relativeTo = Space.Self);", "summary": "オイラー角を指定してオブジェクトを回転させます。", "description": "プロペラの回転やアイテムの常時スピンなどを直感的に記述できます。", "caution": "ジンバルロックや累積誤差を避けたい精密制御には Quaternion 演算を推奨します。", "code": "transform.Rotate(0f, 90f * Time.deltaTime, 0f, Space.World);"}, {"id": "tr_rotatearound", "name": "Transform.RotateAround", "kind": "function", "category": "transform", "signature": "public void RotateAround(Vector3 point, Vector3 axis, float angle);", "summary": "特定のワールド座標 point と軸 axis を中心に公転させます。", "description": "軌道カメラや惑星の公転運動など、位置と向きの両方を同時に回転させたいときに便利です。", "caution": "angle は 1フレームあたりの回転角度（度数）を指定します。", "code": "transform.RotateAround(pivot.position, Vector3.up, 45f * Time.deltaTime);"}, {"id": "tr_lookat", "name": "Transform.LookAt", "kind": "function", "category": "transform", "signature": "public void LookAt(Transform target, Vector3 worldUp = Vector3.up);", "summary": "オブジェクトの Z軸（forward）がターゲットを向くように回転させます。", "description": "監視カメラ、タレット、ビルボードUIなどを対象へ即座に向けることができます。", "caution": "即座に回転が完了するため、徐々に旋回させたい場合は Quaternion.RotateTowards と併用します。", "code": "transform.LookAt(playerTransform);"}, {"id": "tr_transformpoint", "name": "Transform.TransformPoint", "kind": "function", "category": "transform", "signature": "public Vector3 TransformPoint(Vector3 position);", "summary": "ローカル座標をワールド座標へ変換します。", "description": "位置・回転・スケールのすべてが影響します。銃口オフセットのワールド位置取得などに使います。", "caution": "方向ベクトル（位置を持たない向き）の変換には TransformDirection を使用してください。", "code": "Vector3 worldMuzzle = transform.TransformPoint(new Vector3(0f, 0.2f, 1.5f));"}, {"id": "tr_inversetransformpoint", "name": "Transform.InverseTransformPoint", "kind": "function", "category": "transform", "signature": "public Vector3 InverseTransformPoint(Vector3 position);", "summary": "ワールド座標をこの Transform 基準のローカル座標へ変換します。", "description": "敵が自機のローカル空間でどの位置（前後左右上下）にいるかを調べる際に非常に有効です。", "caution": "親オブジェクトのスケール変更の影響を受けます。", "code": "Vector3 localTargetPos = transform.InverseTransformPoint(enemy.position);"}, {"id": "tr_transformdirection", "name": "Transform.TransformDirection", "kind": "function", "category": "transform", "signature": "public Vector3 TransformDirection(Vector3 direction);", "summary": "ローカル空間の方向ベクトルをワールド空間の方向へ変換します。", "description": "スケールの影響を受けず、回転のみを適用して純粋な方向ベクトルを変換します。", "caution": "位置座標の変換には TransformPoint を使用してください。", "code": "Vector3 worldMoveDir = transform.TransformDirection(localInputDir);"}, {"id": "tr_inversetransformdirection", "name": "Transform.InverseTransformDirection", "kind": "function", "category": "transform", "signature": "public Vector3 InverseTransformDirection(Vector3 direction);", "summary": "ワールド空間の方向ベクトルをローカル空間の方向へ変換します。", "description": "ワールド速度ベクトルを機体ローカルの前後・左右速度成分へ分解するときに役立ちます。", "caution": "ベクトルの長さは維持されます。", "code": "Vector3 localVel = transform.InverseTransformDirection(rb.linearVelocity);"}, {"id": "tr_setparent", "name": "Transform.SetParent", "kind": "function", "category": "transform", "signature": "public void SetParent(Transform parent, bool worldPositionStays = true);", "summary": "親 Transform を変更し、階層構造を再編成します。", "description": "アイテムの装備、乗り物への搭乗、UI要素の動的格納などで使用します。", "caution": "UI (RectTransform) を移動する場合は worldPositionStays を false にしないとスケールが崩れることがあります。", "code": "weaponTransform.SetParent(handSocket, false);"}, {"id": "tr_find", "name": "Transform.Find", "kind": "function", "category": "transform", "signature": "public Transform Find(string n);", "summary": "直下またはパス指定で子オブジェクトの Transform を検索します。", "description": "スラッシュ区切り（\"Arm/Hand/Weapon\"）で深い階層の子要素も直接取得できます。", "caution": "非アクティブな子オブジェクトも検索できますが、文字列依存のため Start/Awake でキャッシュしてください。", "code": "Transform muzzle = transform.Find(\"Turret/Barrel/Muzzle\");"}, {"id": "tr_getchild", "name": "Transform.GetChild", "kind": "function", "category": "transform", "signature": "public Transform GetChild(int index);", "summary": "指定インデックス番目の子 Transform を取得します。", "description": "childCount プロパティと組み合わせて全子要素をGCアロケーションなしで走査できます。", "caution": "index が childCount 以上だと UnityException が発生します。", "code": "for (int i = 0; i < transform.childCount; i++) {\n  Transform child = transform.GetChild(i);\n}"}, {"id": "tr_detachchildren", "name": "Transform.DetachChildren", "kind": "function", "category": "transform", "signature": "public void DetachChildren();", "summary": "すべての子オブジェクトの親子関係を解除してルートへ移動します。", "description": "破壊オブジェクトの破片を散乱させる直前などに全子要素を一括切り離すのに便利です。", "caution": "孫オブジェクトと子オブジェクト間の階層は維持されます。", "code": "transform.DetachChildren();\nDestroy(gameObject);"}, {"id": "tr_setsiblingindex", "name": "Transform.SetSiblingIndex", "kind": "function", "category": "transform", "signature": "public void SetSiblingIndex(int index);", "summary": "ヒエラルキー上の同階層内での並び順（描画順）を変更します。", "description": "uGUI において特定のウィンドウやカードを最前面・最背面に移動させる際に必須です。", "caution": "UIでは後ろのインデックスほど手前に描画されます。", "code": "popupWindow.transform.SetAsLastSibling();"}, {"id": "quat_euler", "name": "Quaternion.Euler", "kind": "function", "category": "transform", "signature": "public static Quaternion Euler(float x, float y, float z);", "summary": "オイラー角（度数法）から Quaternion を生成します。", "description": "人間が直感的に理解しやすい角度値から回転姿勢を構築する最も基本的な関数です。", "caution": "Z → X → Y の順で回転が適用されます。", "code": "transform.rotation = Quaternion.Euler(0f, yawAngle, 0f);"}, {"id": "quat_lookrotation", "name": "Quaternion.LookRotation", "kind": "function", "category": "transform", "signature": "public static Quaternion LookRotation(Vector3 forward, Vector3 upwards = Vector3.up);", "summary": "指定した前方ベクトルを向く回転 Quaternion を生成します。", "description": "移動方向やターゲット方向へキャラクターを滑らかに向ける際の目標回転算出に使います。", "caution": "forward に Vector3.zero を渡すとログに警告が出力されるため、ゼロ判定を入れてください。", "code": "if (moveDir != Vector3.zero) {\n  Quaternion targetRot = Quaternion.LookRotation(moveDir);\n  transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Time.deltaTime * 10f);\n}"}, {"id": "quat_slerp", "name": "Quaternion.Slerp", "kind": "function", "category": "transform", "signature": "public static Quaternion Slerp(Quaternion a, Quaternion b, float t);", "summary": "2つの回転間を球面線形補間します。", "description": "一定の角速度感で最短経路を通って滑らかに姿勢を補間します。", "caution": "t は 0〜1 にクランプされます。", "code": "transform.rotation = Quaternion.Slerp(transform.rotation, goalRot, Time.deltaTime * 8f);"}, {"id": "quat_rotatetowards", "name": "Quaternion.RotateTowards", "kind": "function", "category": "transform", "signature": "public static Quaternion RotateTowards(Quaternion from, Quaternion to, float maxDegreesDelta);", "summary": "現在の回転から目標回転へ最大角度 maxDegreesDelta だけ回転させます。", "description": "タレットの旋回速度（度/秒）を厳密に制御したい場合に最適です。", "caution": "maxDegreesDelta には角速度 × Time.deltaTime を渡します。", "code": "transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRot, turnSpeed * Time.deltaTime);"}, {"id": "quat_angleaxis", "name": "Quaternion.AngleAxis", "kind": "function", "category": "transform", "signature": "public static Quaternion AngleAxis(float angle, Vector3 axis);", "summary": "任意軸 axis の周りに angle 度回転する Quaternion を生成します。", "description": "傾斜面の法線に合わせた回転や、カスタムローカル軸での回転合成に強力です。", "caution": "axis はゼロベクトルでない必要があります。", "code": "Quaternion tilt = Quaternion.AngleAxis(30f, Vector3.right);"}, {"id": "quat_fromtorotation", "name": "Quaternion.FromToRotation", "kind": "function", "category": "transform", "signature": "public static Quaternion FromToRotation(Vector3 fromDirection, Vector3 toDirection);", "summary": "fromDirection から toDirection へ向きを合わせる回転を生成します。", "description": "キャラクターの上方向（transform.up）を坂道の地面法線（hit.normal）に合わせる際によく使われます。", "caution": "現在の回転に左から掛ける（rot * transform.rotation）ことで適用します。", "code": "Quaternion align = Quaternion.FromToRotation(transform.up, hit.normal);\ntransform.rotation = align * transform.rotation;"}, {"id": "quat_inverse", "name": "Quaternion.Inverse", "kind": "function", "category": "transform", "signature": "public static Quaternion Inverse(Quaternion rotation);", "summary": "指定した回転の逆回転（共役クォータニオン）を返します。", "description": "2つの回転の差分（相対回転）を求めたり、回転を打ち消したりする際に利用します。", "caution": "差分回転は targetRot * Quaternion.Inverse(baseRot) で算出できます。", "code": "Quaternion deltaRot = currentRot * Quaternion.Inverse(prevRot);"}, {"id": "quat_angle", "name": "Quaternion.Angle", "kind": "function", "category": "transform", "signature": "public static float Angle(Quaternion a, Quaternion b);", "summary": "2つの回転間の角度差（度数法）を返します。", "description": "目標の向きまであと何度回転すればよいかを判定して射撃許可を出すなどに使えます。", "caution": "常に 0〜180 の正の値を返します。", "code": "if (Quaternion.Angle(transform.rotation, targetRot) < 5f) { Fire(); }"}, {"id": "rect_screenpointtolocal", "name": "RectTransformUtility.ScreenPointToLocalPointInRectangle", "kind": "function", "category": "transform", "signature": "public static bool ScreenPointToLocalPointInRectangle(RectTransform rect, Vector2 screenPoint, Camera cam, out Vector2 localPoint);", "summary": "スクリーン座標（マウス・タッチ位置）を UI のローカル座標へ変換します。", "description": "ドラッグ可能なUIやカスタムカーソル、画面上のクリック位置へのエフェクト配置に必須です。", "caution": "Canvas が Screen Space - Overlay の場合、cam には null を渡す必要があります。", "code": "RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, Input.mousePosition, null, out Vector2 uiPos);"}, {"id": "phys_raycast", "name": "Physics.Raycast", "kind": "function", "category": "physics", "signature": "public static bool Raycast(Vector3 origin, Vector3 direction, out RaycastHit hitInfo, float maxDistance, int layerMask);", "summary": "始点から指定方向へ光線（レイ）を飛ばし、コライダーとの衝突を検出します。", "description": "FPSの射撃判定、地面接地チェック、視線遮蔽チェックなどゲーム開発の中核となる関数です。", "caution": "パフォーマンスと誤検出防止のため、必ず maxDistance と layerMask を明示してください。", "code": "if (Physics.Raycast(cam.position, cam.forward, out RaycastHit hit, 100f, enemyLayer)) {\n  Debug.Log(hit.collider.name);\n}"}, {"id": "phys_raycastall", "name": "Physics.RaycastAll", "kind": "function", "category": "physics", "signature": "public static RaycastHit[] RaycastAll(Vector3 origin, Vector3 direction, float maxDistance, int layerMask);", "summary": "レイの経路上にあるすべてのコライダーとの衝突情報を配列で返します。", "description": "貫通弾やガラス越しターゲット検出など、手前の物体で判定を止めたくない場合に使用します。", "caution": "毎回配列を生成するため、高頻度呼び出しでは Physics.RaycastNonAlloc を推奨します。", "code": "RaycastHit[] hits = Physics.RaycastAll(origin, dir, 50f, hitMask);"}, {"id": "phys_raycastnonalloc", "name": "Physics.RaycastNonAlloc", "kind": "function", "category": "physics", "signature": "public static int RaycastNonAlloc(Vector3 origin, Vector3 direction, RaycastHit[] results, float maxDistance, int layerMask);", "summary": "事前確保した配列に衝突結果を書き込み、GCアロケーションをゼロにします。", "description": "毎フレーム多数のレイを飛ばすAIの視界判定や弾道計算でフレームスパイクを防ぎます。", "caution": "戻り値はヒット件数であり、results 配列のLengthではない点に注意してください。", "code": "private RaycastHit[] hitBuffer = new RaycastHit[16];\nint count = Physics.RaycastNonAlloc(origin, dir, hitBuffer, 30f, mask);"}, {"id": "phys_spherecast", "name": "Physics.SphereCast", "kind": "function", "category": "physics", "signature": "public static bool SphereCast(Vector3 origin, float radius, Vector3 direction, out RaycastHit hitInfo, float maxDistance, int layerMask);", "summary": "太さ（半径 radius）を持った球体を飛ばして衝突を検出します。", "description": "キャラクターの接地判定や、細い線ではすり抜けてしまう太いレーザー・カメラ衝突回避に有効です。", "caution": "始点 origin の時点ですでに重なっているコライダーは検出されません。", "code": "bool grounded = Physics.SphereCast(transform.position + Vector3.up * 0.5f, 0.3f, Vector3.down, out RaycastHit hit, 0.4f, groundMask);"}, {"id": "phys_boxcast", "name": "Physics.BoxCast", "kind": "function", "category": "physics", "signature": "public static bool BoxCast(Vector3 center, Vector3 halfExtents, Vector3 direction, out RaycastHit hitInfo, Quaternion orientation, float maxDistance, int layerMask);", "summary": "直方体（ボックス）をスイープさせて衝突判定を行います。", "description": "車両や矩形ブロックの進行方向クリアランス確認などに利用します。", "caution": "halfExtents には辺の長さの半分を指定してください。", "code": "bool blocked = Physics.BoxCast(center, Vector3.one * 0.5f, transform.forward, out RaycastHit hit, transform.rotation, 2.0f);"}, {"id": "phys_overlapsphere", "name": "Physics.OverlapSphere", "kind": "function", "category": "physics", "signature": "public static Collider[] OverlapSphere(Vector3 position, float radius, int layerMask);", "summary": "指定球体範囲内に存在するすべてのコライダーを取得します。", "description": "爆発の爆風範囲、近接攻撃のヒットボックス、索敵エリア内の敵検出に最適です。", "caution": "GC負荷を抑えたい場合は Physics.OverlapSphereNonAlloc を使用してください。", "code": "Collider[] targets = Physics.OverlapSphere(explosionPos, 6.0f, damageableMask);\nforeach (var col in targets) { ApplyDamage(col); }"}, {"id": "phys_overlapbox", "name": "Physics.OverlapBox", "kind": "function", "category": "physics", "signature": "public static Collider[] OverlapBox(Vector3 center, Vector3 halfExtents, Quaternion orientation, int layerMask);", "summary": "回転を考慮した直方体領域内のコライダーをすべて取得します。", "description": "剣の薙ぎ払い判定や罠の発動ゾーン判定を正確に行えます。", "caution": "halfExtents はサイズ全体の半分です。", "code": "Collider[] hits = Physics.OverlapBox(attackPoint.position, new Vector3(1f, 0.5f, 1.5f), transform.rotation, enemyMask);"}, {"id": "phys_checksphere", "name": "Physics.CheckSphere", "kind": "function", "category": "physics", "signature": "public static bool CheckSphere(Vector3 position, float radius, int layerMask);", "summary": "球体範囲内に指定レイヤーのコライダーが1つでも存在するかを bool で返します。", "description": "コライダー配列を返さないため、単なる接地フラグや障害物有無の確認に最速です。", "caution": "ヒットしたオブジェクトの詳細情報は取得できません。", "code": "bool isGrounded = Physics.CheckSphere(groundCheck.position, 0.25f, groundLayer);"}, {"id": "phys_linecast", "name": "Physics.Linecast", "kind": "function", "category": "physics", "signature": "public static bool Linecast(Vector3 start, Vector3 end, out RaycastHit hitInfo, int layerMask);", "summary": "始点 start から終点 end までの線分上に障害物があるか判定します。", "description": "プレイヤーとカメラの間や敵とプレイヤー間に遮蔽物があるかを直接記述できます。", "caution": "方向と距離を別々に計算する手間が省けます。", "code": "bool occluded = Physics.Linecast(enemyEye.position, playerHead.position, out RaycastHit hit, wallMask);"}, {"id": "phys_ignorecollision", "name": "Physics.IgnoreCollision", "kind": "function", "category": "physics", "signature": "public static void IgnoreCollision(Collider collider1, Collider collider2, bool ignore = true);", "summary": "特定の2つのコライダー間の物理衝突を個別に無効化・有効化します。", "description": "プレイヤー自身が発射した弾丸が自分のコライダーに当たらないようにする際などに使います。", "caution": "どちらかのコライダーが非アクティブになると設定がリセットされる場合があります。", "code": "Physics.IgnoreCollision(playerCollider, bulletCollider, true);"}, {"id": "rb_addforce", "name": "Rigidbody.AddForce", "kind": "function", "category": "physics", "signature": "public void AddForce(Vector3 force, ForceMode mode = ForceMode.Force);", "summary": "物理ボディに力を加えます。", "description": "ForceMode.Impulse で瞬間的な衝撃（ジャンプや爆発）、ForceMode.Force で継続的な推進力を与えます。", "caution": "物理演算の安定性のため、Update ではなく FixedUpdate 内で呼び出してください。", "code": "rb.AddForce(Vector3.up * jumpImpulse, ForceMode.Impulse);"}, {"id": "rb_addtorque", "name": "Rigidbody.AddTorque", "kind": "function", "category": "physics", "signature": "public void AddTorque(Vector3 torque, ForceMode mode = ForceMode.Force);", "summary": "物理ボディに回転力（トルク）を加えます。", "description": "タイヤの駆動、宙返り、吹き飛んだオブジェクトのスピンなどに使用します。", "caution": "慣性テンソルと質量（mass）の影響を受けます。", "code": "rb.AddTorque(transform.right * spinForce, ForceMode.Acceleration);"}, {"id": "rb_addexplosionforce", "name": "Rigidbody.AddExplosionForce", "kind": "function", "category": "physics", "signature": "public void AddExplosionForce(float explosionForce, Vector3 explosionPosition, float explosionRadius, float upwardsModifier = 0.0f, ForceMode mode = ForceMode.Force);", "summary": "爆心地から距離減衰する放射状の吹き飛び力を適用します。", "description": "upwardsModifier を正の値にすると、オブジェクトを少し浮き上がらせて派手に吹き飛ばせます。", "caution": "OverlapSphere で取得した全 Rigidbody に対して呼び出すのが定石です。", "code": "rb.AddExplosionForce(800f, bombPos, 10f, 1.5f, ForceMode.Impulse);"}, {"id": "rb_moveposition", "name": "Rigidbody.MovePosition", "kind": "function", "category": "physics", "signature": "public void MovePosition(Vector3 position);", "summary": "物理シミュレーションと整合性を保ちながら Rigidbody を指定座標へ移動させます。", "description": "キネマティックな動く床やエレベーターが、上に乗ったオブジェクトを正しく運ぶために不可欠です。", "caution": "必ず FixedUpdate 内で実行してください。", "code": "void FixedUpdate() {\n  rb.MovePosition(rb.position + moveVel * Time.fixedDeltaTime);\n}"}, {"id": "rb_moverotation", "name": "Rigidbody.MoveRotation", "kind": "function", "category": "physics", "signature": "public void MoveRotation(Quaternion rot);", "summary": "物理エンジン経由で Rigidbody を目標回転へ滑らかに回転させます。", "description": "回転する足場や物理ドアが他のコライダーを貫通せずに押し出すことができます。", "caution": "FixedUpdate 内で使用します。", "code": "rb.MoveRotation(rb.rotation * Quaternion.Euler(0f, turnSpeed * Time.fixedDeltaTime, 0f));"}, {"id": "rb_sweeptest", "name": "Rigidbody.SweepTest", "kind": "function", "category": "physics", "signature": "public bool SweepTest(Vector3 direction, out RaycastHit hitInfo, float maxDistance = Mathf.Infinity);", "summary": "この Rigidbody の全コライダー形状のまま進行方向へスイープし衝突を予測します。", "description": "高速移動する弾丸や車両のトンネル現象（すり抜け）を事前検出するのに役立ちます。", "caution": "複雑なメッシュコライダーでは処理負荷が高くなります。", "code": "if (rb.SweepTest(transform.forward, out RaycastHit hit, 2.0f)) { PrepareBrake(); }"}, {"id": "cc_move", "name": "CharacterController.Move", "kind": "function", "category": "physics", "signature": "public CollisionFlags Move(Vector3 motion);", "summary": "重力や慣性を持たないシンプルな移動をコライダー衝突付きで実行します。", "description": "坂道の登坂制限や段差乗り越え（Step Offset）が組み込まれており、アクションゲーム操作に広く使われます。", "caution": "重力は自動適用されないため、自前で y 速度を蓄積して motion に含める必要があります。", "code": "controller.Move((horizontalMove + Vector3.up * verticalVel) * Time.deltaTime);"}, {"id": "cc_simplemove", "name": "CharacterController.SimpleMove", "kind": "function", "category": "physics", "signature": "public bool SimpleMove(Vector3 speed);", "summary": "重力自動適用・Time.deltaTime 自動乗算で水平速度移動を行います。", "description": "Y軸速度は無視され、自動的に重力が加算されます。戻り値は接地しているかどうか（isGrounded）です。", "caution": "ジャンプ挙動を細かく制御したい場合は SimpleMove ではなく Move を使用してください。", "code": "bool grounded = controller.SimpleMove(moveDirection * walkSpeed);"}, {"id": "phys2d_raycast", "name": "Physics2D.Raycast", "kind": "function", "category": "physics", "signature": "public static RaycastHit2D Raycast(Vector2 origin, Vector2 direction, float distance, int layerMask);", "summary": "2D空間でレイキャストを実行し、2Dコライダーとの衝突を取得します。", "description": "3Dの Physics.Raycast と異なり、out パラメータではなく RaycastHit2D 構造体を直接返します。", "caution": "hit.collider != null でヒット有無を判定します。", "code": "RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 1.2f, groundLayer2D);\nif (hit.collider != null) { isGrounded = true; }"}, {"id": "phys2d_overlapcircle", "name": "Physics2D.OverlapCircle", "kind": "function", "category": "physics", "signature": "public static Collider2D OverlapCircle(Vector2 point, float radius, int layerMask);", "summary": "2D空間の円形範囲内にあるコライダーを検出します。", "description": "2Dプラットフォーマーの足元接地判定や近接攻撃判定の定番関数です。", "caution": "複数取得したい場合は Physics2D.OverlapCircleAll を使用します。", "code": "bool grounded = Physics2D.OverlapCircle(footPos.position, 0.15f, groundMask) != null;"}, {"id": "lc_awake", "name": "MonoBehaviour.Awake", "kind": "function", "category": "lifecycle", "signature": "private void Awake()", "summary": "スクリプトインスタンスがロードされた直後に1度だけ呼ばれます。", "description": "Start より前に実行されるため、自身にアタッチされたコンポーネントの GetComponent キャッシュやシングルトン初期化に最適です。", "caution": "他オブジェクトの Start で初期化される値へのアクセスはここでは行わないでください。", "code": "private Rigidbody rb;\nvoid Awake() {\n  rb = GetComponent<Rigidbody>();\n}"}, {"id": "lc_onenable", "name": "MonoBehaviour.OnEnable", "kind": "function", "category": "lifecycle", "signature": "private void OnEnable()", "summary": "オブジェクトまたはコンポーネントが有効化された瞬間に毎回呼ばれます。", "description": "イベント購読（+=）の登録や、オブジェクトプールから再利用される際の状態リセットに使用します。", "caution": "OnDisable での購読解除（-=）と必ず対にしてメモリリークを防いでください。", "code": "void OnEnable() {\n  GameEvents.OnPlayerDied += HandleDeath;\n}"}, {"id": "lc_start", "name": "MonoBehaviour.Start", "kind": "function", "category": "lifecycle", "signature": "private void Start()", "summary": "最初の Update フレームの直前に1度だけ呼ばれます。", "description": "全オブジェクトの Awake が完了した後に実行されるため、他オブジェクトとの参照連携や初期状態セットアップに適しています。", "caution": "コンポーネントが最初から無効（enabled = false）の場合、有効化されるまで呼ばれません。", "code": "void Start() {\n  player = GameObject.FindWithTag(\"Player\").transform;\n}"}, {"id": "lc_update", "name": "MonoBehaviour.Update", "kind": "function", "category": "lifecycle", "signature": "private void Update()", "summary": "描画フレームごとに毎回呼び出されます。", "description": "キー・マウス入力の受付、タイマー進行、非物理アニメーションやUI更新などのメインループです。", "caution": "フレームレートによって呼び出し間隔が変動するため、移動量には必ず Time.deltaTime を掛けてください。", "code": "void Update() {\n  if (Input.GetButtonDown(\"Jump\")) { Jump(); }\n}"}, {"id": "lc_fixedupdate", "name": "MonoBehaviour.FixedUpdate", "kind": "function", "category": "lifecycle", "signature": "private void FixedUpdate()", "summary": "物理演算の固定時間間隔（デフォルト 0.02秒）ごとに呼び出されます。", "description": "Rigidbody への AddForce や MovePosition など、物理挙動の記述はすべてここで行います。", "caution": "Input.GetKeyDown などの瞬間入力は取りこぼす可能性があるため、Update でフラグを受け取ってください。", "code": "void FixedUpdate() {\n  rb.AddForce(moveInput * accelForce);\n}"}, {"id": "lc_lateupdate", "name": "MonoBehaviour.LateUpdate", "kind": "function", "category": "lifecycle", "signature": "private void LateUpdate()", "summary": "すべての Update 処理が完了した後に毎フレーム呼び出されます。", "description": "プレイヤーの移動が確定した後に追従するカメラ制御や、ボーンの最終姿勢補正（IK後処理）に不可欠です。", "caution": "重すぎる処理を記述すると描画全体のフレームレート低下に直結します。", "code": "void LateUpdate() {\n  camTransform.position = target.position + offset;\n}"}, {"id": "lc_ondisable", "name": "MonoBehaviour.OnDisable", "kind": "function", "category": "lifecycle", "signature": "private void OnDisable()", "summary": "オブジェクトまたはコンポーネントが無効化された瞬間に呼ばれます。", "description": "イベント購読の解除、コルーチンの停止、プール返却時のクリーンアップに使用します。", "caution": "シーンアンロード時やオブジェクト破棄時にも OnDestroy の直前に呼び出されます。", "code": "void OnDisable() {\n  GameEvents.OnPlayerDied -= HandleDeath;\n}"}, {"id": "lc_ondestroy", "name": "MonoBehaviour.OnDestroy", "kind": "function", "category": "lifecycle", "signature": "private void OnDestroy()", "summary": "オブジェクトが完全に破棄される直前に1度だけ呼ばれます。", "description": "動的に生成したマテリアル・RenderTexture・ネイティブメモリの解放処理を行います。", "caution": "OnDestroy 内で別の GameObject を Instantiate すると終了処理時にエラーになることがあります。", "code": "void OnDestroy() {\n  if (runtimeMat != null) Destroy(runtimeMat);\n}"}, {"id": "lc_oncollisionenter", "name": "MonoBehaviour.OnCollisionEnter", "kind": "function", "category": "lifecycle", "signature": "private void OnCollisionEnter(Collision collision)", "summary": "非トリガーのコライダー同士が接触を開始した瞬間に呼ばれます。", "description": "衝突点（collision.contacts）、相対速度（collision.relativeVelocity）、相手オブジェクトを取得できます。", "caution": "少なくとも一方のオブジェクトに非キネマティックな Rigidbody が付いている必要があります。", "code": "void OnCollisionEnter(Collision col) {\n  if (col.relativeVelocity.magnitude > 10f) PlayImpactSound();\n}"}, {"id": "lc_ontriggerenter", "name": "MonoBehaviour.OnTriggerEnter", "kind": "function", "category": "lifecycle", "signature": "private void OnTriggerEnter(Collider other)", "summary": "Is Trigger が有効なコライダー領域に他のコライダーが侵入した瞬間に呼ばれます。", "description": "アイテム取得、チェックポイント通過、ダメージゾーン侵入の検出に使用します。", "caution": "物理的な押し返しは発生しません。どちらか一方に Rigidbody が必要です。", "code": "void OnTriggerEnter(Collider other) {\n  if (other.CompareTag(\"Coin\")) { CollectCoin(other.gameObject); }\n}"}, {"id": "obj_instantiate", "name": "Object.Instantiate", "kind": "function", "category": "lifecycle", "signature": "public static T Instantiate<T>(T original, Vector3 position, Quaternion rotation);", "summary": "プレハブやオブジェクトを複製してシーン内に生成します。", "description": "ジェネリック版を使うと GetComponent なしで目的の型を受け取れます。", "caution": "弾丸やエフェクトなど大量生成するものはオブジェクトプーリングを検討してください。", "code": "Bullet b = Instantiate(bulletPrefab, muzzle.position, muzzle.rotation);"}, {"id": "obj_destroy", "name": "Object.Destroy", "kind": "function", "category": "lifecycle", "signature": "public static void Destroy(Object obj, float t = 0.0f);", "summary": "GameObject またはコンポーネントをフレーム終了時（または t 秒後）に破棄します。", "description": "第2引数に遅延秒数を指定できるため、爆発エフェクトの自動消滅などを1行で書けます。", "caution": "即座には消えずフレーム末に破棄されるため、直後の同一フレーム内ではまだ参照が残っています。", "code": "Destroy(gameObject, 3.0f);"}, {"id": "obj_dontdestroyonload", "name": "Object.DontDestroyOnLoad", "kind": "function", "category": "lifecycle", "signature": "public static void DontDestroyOnLoad(Object target);", "summary": "シーン遷移時にオブジェクトが自動破棄されないように永続化します。", "description": "BGMマネージャー、セーブデータ管理、入力設定など全シーン共通の常駐システムに使用します。", "caution": "ルート階層の GameObject に対してのみ有効です（子オブジェクトには効きません）。", "code": "DontDestroyOnLoad(gameObject);"}, {"id": "obj_findfirstobject", "name": "Object.FindFirstObjectByType", "kind": "function", "category": "lifecycle", "signature": "public static T FindFirstObjectByType<T>() where T : Object;", "summary": "シーン内で指定した型 T に一致する最初のアクティブなオブジェクトを検索します。", "description": "従来の FindObjectOfType に代わる高速・明示的な検索メソッドです。", "caution": "シーン全走査を行うため Update 内では絶対に使用せず、Awake / Start でキャッシュしてください。", "code": "GameManager gm = FindFirstObjectByType<GameManager>();"}, {"id": "go_getcomponent", "name": "GameObject.GetComponent", "kind": "function", "category": "lifecycle", "signature": "public T GetComponent<T>();", "summary": "同一 GameObject にアタッチされている指定型のコンポーネントを取得します。", "description": "他のスクリプトや Rigidbody、Animator などを操作する際の基本メソッドです。", "caution": "見つからない場合は null を返します。毎フレーム呼ばずフィールド変数にキャッシュしてください。", "code": "if (TryGetComponent<IDamageable>(out var target)) {\n  target.TakeDamage(25);\n}"}, {"id": "go_trygetcomponent", "name": "GameObject.TryGetComponent", "kind": "function", "category": "lifecycle", "signature": "public bool TryGetComponent<T>(out T component);", "summary": "コンポーネントが存在すれば true とともに取得し、なければ false を返します。", "description": "エディタ上で見つからない場合の不要なメモリアロケーションが発生せず、null チェックも安全に書けます。", "caution": "衝突判定でインターフェースやコンポーネントを調べる際の推奨手法です。", "code": "if (other.TryGetComponent(out Health health)) {\n  health.Heal(10);\n}"}, {"id": "go_getcomponentinchildren", "name": "GameObject.GetComponentInChildren", "kind": "function", "category": "lifecycle", "signature": "public T GetComponentInChildren<T>(bool includeInactive = false);", "summary": "自身および子孫階層から指定型のコンポーネントを深さ優先で検索して取得します。", "description": "モデルルート配下にある SkinnedMeshRenderer や武器コライダーを取得する際によく使います。", "caution": "デフォルトでは非アクティブな子要素は無視されるため、必要に応じて includeInactive: true を指定します。", "code": "Animator anim = GetComponentInChildren<Animator>(true);"}, {"id": "go_getcomponentinparent", "name": "GameObject.GetComponentInParent", "kind": "function", "category": "lifecycle", "signature": "public T GetComponentInParent<T>(bool includeInactive = false);", "summary": "自身および親・祖先方向へ階層を遡ってコンポーネントを検索します。", "description": "手足のヒットボックスコライダーが衝突した際に、ルートにあるキャラクター本体スクリプトを取得するのに便利です。", "caution": "深い階層からルートまで辿るためキャッシュ推奨です。", "code": "EnemyController enemy = hit.collider.GetComponentInParent<EnemyController>();"}, {"id": "go_setactive", "name": "GameObject.SetActive", "kind": "function", "category": "lifecycle", "signature": "public void SetActive(bool value);", "summary": "GameObject のアクティブ状態（有効 / 無効）を切り替えます。", "description": "UIパネルの表示切替やオブジェクトプールの貸出・返却で使用します。", "caution": "false にすると自身だけでなく全子オブジェクトの Update やレンダリングも停止します。", "code": "pauseMenuPanel.SetActive(!pauseMenuPanel.activeSelf);"}, {"id": "go_comparetag", "name": "GameObject.CompareTag", "kind": "function", "category": "lifecycle", "signature": "public bool CompareTag(string tag);", "summary": "指定したタグ名と一致するかをGCアロケーションなしで判定します。", "description": "gameObject.tag == \"Player\" と異なり、文字列のヒープ割り当てが発生しないため高速です。", "caution": "存在しない未登録タグ名を指定すると例外エラーになります。", "code": "if (other.CompareTag(\"Enemy\")) { OnHitEnemy(); }"}, {"id": "go_addcomponent", "name": "GameObject.AddComponent", "kind": "function", "category": "lifecycle", "signature": "public T AddComponent<T>() where T : Component;", "summary": "実行時に新しいコンポーネントを GameObject へ動的に追加します。", "description": "状態異常エフェクトのスクリプト付与やランタイム生成オブジェクトへのコライダー追加に使用します。", "caution": "インスペクター設定済みの構成を使う場合は Instantiate(prefab) の方が効率的です。", "code": "AudioSource src = gameObject.AddComponent<AudioSource>();"}, {"id": "so_createinstance", "name": "ScriptableObject.CreateInstance", "kind": "function", "category": "lifecycle", "signature": "public static T CreateInstance<T>() where T : ScriptableObject;", "summary": "ScriptableObject のインスタンスを実行時にメモリ上へ生成します。", "description": "マスターデータのランタイム複製や、動的アイテムステータスの生成に利用します。", "caution": "new MyScriptableObject() は使用できず、必ず CreateInstance<T>() を呼び出す必要があります。", "code": "ItemData runtimeItem = ScriptableObject.CreateInstance<ItemData>();"}, {"id": "cor_startcoroutine", "name": "MonoBehaviour.StartCoroutine", "kind": "function", "category": "coroutine", "signature": "public Coroutine StartCoroutine(IEnumerator routine);", "summary": "IEnumerator メソッドをコルーチンとして非同期・複数フレームにまたがり実行開始します。", "description": "数秒後の遅延実行、フェードアニメーション、ウェーブ湧き制御を簡潔に記述できます。", "caution": "GameObject が非アクティブになるとすべてのコルーチンは強制停止されます。", "code": "Coroutine routine = StartCoroutine(SpawnWaveRoutine());"}, {"id": "cor_stopcoroutine", "name": "MonoBehaviour.StopCoroutine", "kind": "function", "category": "coroutine", "signature": "public void StopCoroutine(Coroutine routine);", "summary": "実行中の特定のコルーチンを停止します。", "description": "StartCoroutine の戻り値である Coroutine 参照を渡すことで、確実に1つを止められます。", "caution": "メソッド名文字列で停止する方式はオーバーヘッドが大きく非推奨です。", "code": "if (reloadRoutine != null) { StopCoroutine(reloadRoutine); }"}, {"id": "cor_stopallcoroutines", "name": "MonoBehaviour.StopAllCoroutines", "kind": "function", "category": "coroutine", "signature": "public void StopAllCoroutines();", "summary": "この MonoBehaviour 上で動作しているすべてのコルーチンを一括停止します。", "description": "キャラクター死亡時やゲームオーバー時に進行中の行動シーケンスをすべて中断するのに便利です。", "caution": "他のコンポーネント（別スクリプト）が開始したコルーチンには影響しません。", "code": "StopAllCoroutines();"}, {"id": "cor_waitforseconds", "name": "new WaitForSeconds", "kind": "function", "category": "coroutine", "signature": "public WaitForSeconds(float seconds);", "summary": "指定秒数（Time.timeScale の影響を受けるゲーム内時間）だけコルーチンを待機させます。", "description": "リロード時間、無敵時間、演出のウェイトなど最も基本的な待機命令です。", "caution": "ループ内で毎回 new WaitForSeconds() するとGCが発生するため、同じ秒数ならフィールドにキャッシュしてください。", "code": "private static readonly WaitForSeconds WaitHalfSec = new WaitForSeconds(0.5f);\nIEnumerator BurstFire() {\n  for (int i = 0; i < 3; i++) { Shoot(); yield return WaitHalfSec; }\n}"}, {"id": "cor_waitforsecondsrealtime", "name": "new WaitForSecondsRealtime", "kind": "function", "category": "coroutine", "signature": "public WaitForSecondsRealtime(float seconds);", "summary": "Time.timeScale == 0 のポーズ中でも実時間で指定秒数待機します。", "description": "ゲーム一時停止中のUIアニメーション、ヒットストップ解除、カウントダウン演出に不可欠です。", "caution": "WaitForSeconds と異なり実時間（unscaledTime）基準で計測されます。", "code": "Time.timeScale = 0f;\nyield return new WaitForSecondsRealtime(0.15f);\nTime.timeScale = 1f;"}, {"id": "cor_waituntil", "name": "new WaitUntil", "kind": "function", "category": "coroutine", "signature": "public WaitUntil(Func<bool> predicate);", "summary": "指定した条件式が true を返すまでコルーチンを一時停止します。", "description": "「アニメーションが終わるまで待つ」「リソースロードが完了するまで待つ」を宣言的に書けます。", "caution": "条件評価が true になるまで毎フレームデリゲートが評価されます。", "code": "yield return new WaitUntil(() => isLoaded && playerReady);"}, {"id": "cor_waitwhile", "name": "new WaitWhile", "kind": "function", "category": "coroutine", "signature": "public WaitWhile(Func<bool> predicate);", "summary": "指定した条件式が true である間は待機し、false になった瞬間に再開します。", "description": "WaitUntil の逆条件であり、「敵が生きている間はドアをロックする」といった記述が自然になります。", "caution": "ラムダ式内のキャプチャによる微小なアロケーションに注意してください。", "code": "yield return new WaitWhile(() => activeEnemies > 0);"}, {"id": "cor_waitforfixedupdate", "name": "new WaitForFixedUpdate", "kind": "function", "category": "coroutine", "signature": "public WaitForFixedUpdate();", "summary": "次の FixedUpdate（物理演算ステップ）までコルーチンを待機させます。", "description": "コルーチン内で Rigidbody に連続的な力を加える際、物理フレームと同期させるために使用します。", "caution": "通常の描画フレーム待機には yield return null を使用してください。", "code": "yield return new WaitForFixedUpdate();\nrb.AddForce(dashForce, ForceMode.Impulse);"}, {"id": "cor_waitforendofframe", "name": "new WaitForEndOfFrame", "kind": "function", "category": "coroutine", "signature": "public WaitForEndOfFrame();", "summary": "すべてのカメラとGUIのレンダリング完了後、画面表示直前まで待機します。", "description": "スクリーンショット撮影（Texture2D.ReadPixels）を行う前に必ず待機する必要があります。", "caution": "BatchMode（ヘッドレスサーバー）では動作しない場合があります。", "code": "yield return new WaitForEndOfFrame();\nScreenCapture.CaptureScreenshot(\"shot.png\");"}, {"id": "cor_invoke", "name": "MonoBehaviour.Invoke", "kind": "function", "category": "coroutine", "signature": "public void Invoke(string methodName, float time);", "summary": "指定秒数後に引数なしのメソッドを1度だけ呼び出します。", "description": "簡単な遅延実行を手軽に書けますが、リフレクションを使うため文字列指定が必要です。", "caution": "リファクタリング安全性のため、大規模開発ではコルーチンや Awaitable を推奨します。", "code": "Invoke(nameof(Explode), 2.5f);"}, {"id": "cor_invokerepeating", "name": "MonoBehaviour.InvokeRepeating", "kind": "function", "category": "coroutine", "signature": "public void InvokeRepeating(string methodName, float time, float repeatRate);", "summary": "time 秒後に初回実行し、その後 repeatRate 秒間隔で繰り返し呼び出します。", "description": "定期的な敵のスポーンやレーダースキャンなどに利用できます。", "caution": "CancelInvoke で明示的に停止するまで繰り返されます。", "code": "InvokeRepeating(nameof(ScanArea), 1.0f, 0.5f);"}, {"id": "cor_cancelinvoke", "name": "MonoBehaviour.CancelInvoke", "kind": "function", "category": "coroutine", "signature": "public void CancelInvoke(string methodName);", "summary": "予約されている Invoke / InvokeRepeating をキャンセルします。", "description": "引数なしで呼ぶとそのスクリプト上のすべての Invoke がキャンセルされます。", "caution": "メソッド名のスペルミスを防ぐため nameof() を使用してください。", "code": "CancelInvoke(nameof(ScanArea));"}, {"id": "cor_awaitable_nextframe", "name": "Awaitable.NextFrameAsync", "kind": "function", "category": "coroutine", "signature": "public static Awaitable NextFrameAsync(CancellationToken cancellationToken = default);", "summary": "async/await 構文で次のフレームまで軽量・ゼロアロケーションで待機します。", "description": "Unity 2023.1 / Unity 6 以降で導入された標準非同期APIで、戻り値の返却や try-catch 例外処理が可能です。", "caution": "オブジェクト破棄時に処理を中断するには destroyCancellationToken を渡してください。", "code": "async Awaitable FadeOutAsync() {\n  while (alpha > 0f) {\n    alpha -= Time.deltaTime;\n    await Awaitable.NextFrameAsync(destroyCancellationToken);\n  }\n}"}, {"id": "cor_awaitable_waitseconds", "name": "Awaitable.WaitForSecondsAsync", "kind": "function", "category": "coroutine", "signature": "public static Awaitable WaitForSecondsAsync(float seconds, CancellationToken cancellationToken = default);", "summary": "async/await 構文で指定秒数（ゲーム内時間）だけ非同期待機します。", "description": "コルーチンと異なりメソッドから直接 return 値を返せるため、非同期シーケンスの可読性が大幅に向上します。", "caution": "CancellationToken を渡さないとシーン破棄後も待機が継続する恐れがあります。", "code": "await Awaitable.WaitForSecondsAsync(1.5f, destroyCancellationToken);"}, {"id": "cor_playerprefs_save", "name": "PlayerPrefs.Save", "kind": "function", "category": "coroutine", "signature": "public static void Save();", "summary": "メモリ上の PlayerPrefs データをディスクへ永続書き込みします。", "description": "設定変更時やステージクリア時に明示的に保存を確定させるために呼び出します。", "caution": "書き込み時に一瞬のディスクI/Oスパイクが発生する可能性があるため、Update 内では呼ばないでください。", "code": "PlayerPrefs.SetFloat(\"MasterVolume\", volume);\nPlayerPrefs.Save();"}, {"id": "cor_debug_drawray", "name": "Debug.DrawRay", "kind": "function", "category": "coroutine", "signature": "public static void DrawRay(Vector3 start, Vector3 dir, Color color, float duration = 0.0f);", "summary": "シーンビュー上にレイの軌跡をデバッグ線として描画します。", "description": "Physics.Raycast の方向や射程距離が正しいかを視覚的に検証する際に不可欠です。", "caution": "ビルド後の実行ファイルや、Gizmos がオフの Game ビューには表示されません。", "code": "Debug.DrawRay(muzzle.position, muzzle.forward * 20f, Color.cyan, 0.5f);"}];
+const FALLBACK_VARIABLES = [{"id": "var_vec_magnitude", "name": "Vector3.magnitude", "kind": "variable", "category": "vector", "signature": "public float magnitude { get; }", "summary": "ベクトルの長さ（ユークリッド距離）を返します。", "description": "√(x² + y² + z²) を計算してスカラー値で返します。速度の大きさや2点間の正確な距離を知りたい場合に使用します。", "caution": "平方根 (Sqrt) の計算コストがかかるため、距離比較だけが目的なら sqrMagnitude を使ってください。", "code": "float speed = rb.linearVelocity.magnitude;\nif (speed > maxSpeed) { LimitSpeed(); }"}, {"id": "var_vec_sqrmagnitude", "name": "Vector3.sqrMagnitude", "kind": "variable", "category": "vector", "signature": "public float sqrMagnitude { get; }", "summary": "ベクトルの長さの2乗を高速に返します。", "description": "x² + y² + z² のみを行い、重い平方根計算（Sqrt）を省略するため、距離の大小比較において magnitude より圧倒的に高速です。", "caution": "比較対象のしきい値側も必ず2乗（例: range * range）にして比較してください。", "code": "float range = 10f;\nif ((enemy.position - player.position).sqrMagnitude <= range * range) {\n  DetectPlayer();\n}"}, {"id": "var_vec_normalized", "name": "Vector3.normalized", "kind": "variable", "category": "vector", "signature": "public Vector3 normalized { get; }", "summary": "向きを維持したまま長さを 1.0 にした単位ベクトルを返します。", "description": "元のベクトルは変更せず、新しい正規化ベクトルを返します。方向だけを抽出して速度を掛けたい場合に必須です。", "caution": "元のベクトル自体を書き換えたい場合は vec.Normalize() を呼びます。", "code": "Vector3 dir = (target.position - transform.position).normalized;\ntransform.position += dir * speed * Time.deltaTime;"}, {"id": "var_vec_zero", "name": "Vector3.zero", "kind": "variable", "category": "vector", "signature": "public static Vector3 zero { get; }", "summary": "(0, 0, 0) を表す定数ベクトルです。", "description": "初期化や停止状態のリセットで頻出するショートカットプロパティです。", "caution": "new Vector3(0, 0, 0) と書くより簡潔で可読性が高くなります。", "code": "rb.linearVelocity = Vector3.zero;"}, {"id": "var_vec_up", "name": "Vector3.up", "kind": "variable", "category": "vector", "signature": "public static Vector3 up { get; }", "summary": "ワールド座標の上方向 (0, 1, 0) を表します。", "description": "ジャンプ力や地面法線基準の回転軸として頻繁に使用されます。", "caution": "オブジェクト自身のローカル上方向が必要な場合は transform.up を使用してください。", "code": "rb.AddForce(Vector3.up * jumpPower, ForceMode.Impulse);"}, {"id": "var_mathf_pi", "name": "Mathf.PI", "kind": "variable", "category": "vector", "signature": "public const float PI = 3.14159274f;", "summary": "円周率 π（約 3.1415927）を表す定数です。", "description": "ラジアン計算や周期運動、円周上のオブジェクト配置などに使用します。", "caution": "度数法とラジアンを変換する場合は Mathf.Deg2Rad / Mathf.Rad2Deg を併用してください。", "code": "float rad = angleDeg * Mathf.Deg2Rad;\nfloat x = Mathf.Cos(rad) * radius;"}, {"id": "var_mathf_epsilon", "name": "Mathf.Epsilon", "kind": "variable", "category": "vector", "signature": "public static readonly float Epsilon;", "summary": "float 型で表現可能な 0 より大きい最小の正の値です。", "description": "ゼロ除算防止や極小誤差の比較基準として利用できます。", "caution": "非常に小さい値のため、一般的な計算誤差の比較には Mathf.Approximately を推奨します。", "code": "if (Mathf.Abs(denom) > Mathf.Epsilon) { result = num / denom; }"}, {"id": "var_mathf_infinity", "name": "Mathf.Infinity", "kind": "variable", "category": "vector", "signature": "public const float Infinity = float.PositiveInfinity;", "summary": "正の無限大を表します。", "description": "Raycast の距離制限をなくす場合や、最小値探索の初期値として便利です。", "caution": "無限大同士の減算は NaN になるため注意してください。", "code": "float minDist = Mathf.Infinity;"}, {"id": "var_tr_position", "name": "Transform.position", "kind": "variable", "category": "transform", "signature": "public Vector3 position { get; set; }", "summary": "ワールド空間におけるオブジェクトの座標を取得・設定します。", "description": "親階層の位置・回転・スケールの影響を含めた最終的なワールド位置を表します。", "caution": "transform.position.x = 5f のような直接代入はできません。Vector3 全体を再代入してください。", "code": "Vector3 pos = transform.position;\npos.y = 2.0f;\ntransform.position = pos;"}, {"id": "var_tr_localscale", "name": "Transform.localScale", "kind": "variable", "category": "transform", "signature": "public Vector3 localScale { get; set; }", "summary": "親 Transform から見た相対スケールを取得・設定します。", "description": "キャラクターの反転や拡大縮小アニメーションに利用します。", "caution": "負のスケールを MeshCollider 付きオブジェクトに適用すると警告・不具合が出ることがあります。", "code": "transform.localScale = Vector3.one * 1.5f;"}, {"id": "var_tr_forward", "name": "Transform.forward", "kind": "variable", "category": "transform", "signature": "public Vector3 forward { get; set; }", "summary": "ワールド空間におけるオブジェクトの前方向（青軸・Z+）の単位ベクトルです。", "description": "視線方向や発射方向、前進方向を取得する際の基本プロパティです。", "caution": "常に長さ 1 の単位ベクトルとして返されます。", "code": "Vector3 bulletDir = muzzle.forward;"}, {"id": "var_quat_identity", "name": "Quaternion.identity", "kind": "variable", "category": "transform", "signature": "public static Quaternion identity { get; }", "summary": "回転なし（オイラー角 0, 0, 0 相当）を表す定数クォータニオンです。", "description": "Instantiate 時や姿勢リセット時に「回転させない」ことを明示するために使用します。", "caution": "Quaternion.Euler(0, 0, 0) より高速で簡潔です。", "code": "Instantiate(itemPrefab, spawnPos, Quaternion.identity);"}, {"id": "var_phys_gravity", "name": "Physics.gravity", "kind": "variable", "category": "physics", "signature": "public static Vector3 gravity { get; set; }", "summary": "シーン内のすべての Rigidbody に適用されるグローバル重力加速度です。", "description": "デフォルトは (0, -9.81, 0) です。無重力ステージや月面重力演出で動的に変更できます。", "caution": "グローバル設定のため、変更するとシーン全体の物理挙動に影響します。", "code": "Physics.gravity = new Vector3(0f, -1.62f, 0f);"}, {"id": "var_rb_velocity", "name": "Rigidbody.linearVelocity", "kind": "variable", "category": "physics", "signature": "public Vector3 linearVelocity { get; set; }", "summary": "Rigidbody の現在の並進速度ベクトル（m/s）を取得・設定します。", "description": "旧バージョンの Rigidbody.velocity に代わる Unity 6 標準プロパティです。", "caution": "直接書き換えると慣性や衝突反発を上書きするため、急停止やジャンプ初速設定など限定的に使用します。", "code": "Vector3 v = rb.linearVelocity;\nv.y = jumpSpeed;\nrb.linearVelocity = v;"}, {"id": "var_go_activeself", "name": "GameObject.activeSelf", "kind": "variable", "category": "lifecycle", "signature": "public bool activeSelf { get; }", "summary": "その GameObject 自身のローカルなアクティブ状態を返します。", "description": "親が非アクティブでも自分自身のチェックボックスがオンなら true を返します。", "caution": "階層全体で実際に稼働中か知りたい場合は activeInHierarchy を使用してください。", "code": "bool isOpen = menuPanel.activeSelf;"}, {"id": "var_input_mousepos", "name": "Input.mousePosition", "kind": "variable", "category": "lifecycle", "signature": "public static Vector3 mousePosition { get; }", "summary": "現在のマウスカーソルのスクリーン座標（ピクセル単位）を返します。", "description": "画面左下を (0, 0) として現在のカーソル位置を返します。", "caution": "ワールド座標へ変換する場合は Camera.main.ScreenToWorldPoint を使用してください。", "code": "Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);"}, {"id": "var_time_deltatime", "name": "Time.deltaTime", "kind": "variable", "category": "coroutine", "signature": "public static float deltaTime { get; }", "summary": "直前のフレームから現在のフレームまでの経過時間（秒）を返します。", "description": "フレームレート（FPS）の違いに依存しない滑らかな移動・回転・タイマー処理を実現するために不可欠です。", "caution": "Time.timeScale の影響を受けるため、ポーズ中も動かしたいUIには unscaledDeltaTime を使います。", "code": "transform.position += transform.forward * speed * Time.deltaTime;"}, {"id": "var_time_unscaleddeltatime", "name": "Time.unscaledDeltaTime", "kind": "variable", "category": "coroutine", "signature": "public static float unscaledDeltaTime { get; }", "summary": "Time.timeScale の影響を受けない実時間ベースのフレーム経過時間です。", "description": "Time.timeScale = 0 の一時停止中でもUIアニメーションやフェードを動かすことができます。", "caution": "ゲームプレイ本体の物理や敵移動には使用しないでください。", "code": "fadeAlpha += Time.unscaledDeltaTime * 2f;"}, {"id": "var_time_time", "name": "Time.time", "kind": "variable", "category": "coroutine", "signature": "public static float time { get; }", "summary": "ゲーム開始時からの経過時間（秒、timeScale 適用済み）を返します。", "description": "クールダウン管理（nextFireTime <= Time.time）や周期アニメーションの基準として頻出します。", "caution": "長時間の連続稼働では float の精度低下が起こる可能性があります。", "code": "if (Time.time >= nextFireTime) {\n  Fire();\n  nextFireTime = Time.time + fireCooldown;\n}"}, {"id": "var_time_fixeddeltatime", "name": "Time.fixedDeltaTime", "kind": "variable", "category": "coroutine", "signature": "public static float fixedDeltaTime { get; set; }", "summary": "物理演算および FixedUpdate が実行される固定間隔（デフォルト 0.02秒）です。", "description": "スローモーション演出時に timeScale と合わせて調整することで物理の滑らかさを維持できます。", "caution": "小さくしすぎると物理演算のCPU負荷が急上昇します。", "code": "rb.MovePosition(rb.position + velocity * Time.fixedDeltaTime);"}, {"id": "var_time_timescale", "name": "Time.timeScale", "kind": "variable", "category": "coroutine", "signature": "public static float timeScale { get; set; }", "summary": "ゲーム内時間の経過速度倍率（通常 1.0、ポーズ 0.0）です。", "description": "0.0 で一時停止、0.2〜0.5 でスローモーション演出、2.0 で倍速再生を簡単に実装できます。", "caution": "Time.timeScale = 0 にしても Update() 自体は呼ばれ続けます。", "code": "Time.timeScale = isPaused ? 0f : 1f;"}];
+
+const TAB_META = {
+  vector: {
+    ja: "Vector3 / 数学演算",
+    en: "Vector3 / Math Operations",
+    bg: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1920&q=80"
+  },
+  transform: {
+    ja: "Transform / 空間移動",
+    en: "Transform / Spatial & Rotation",
+    bg: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1920&q=80"
+  },
+  physics: {
+    ja: "Physics / 物理・衝突",
+    en: "Physics / Collisions & Rigidbodies",
+    bg: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1920&q=80"
+  },
+  lifecycle: {
+    ja: "Lifecycle / 基本構造",
+    en: "Lifecycle / Core Architecture",
+    bg: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1920&q=80"
+  },
+  coroutine: {
+    ja: "Coroutine / 時間制御",
+    en: "Coroutine / Timing & Async",
+    bg: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80"
+  },
+  settings: {
+    ja: "言語設定",
+    en: "Language & Dictionary Settings",
+    bg: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80"
+  },
+  terms: {
+    ja: "利用規約",
+    en: "Terms of Service",
+    bg: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80"
+  }
+};
+
+let functionsData = [...FALLBACK_FUNCTIONS];
+let variablesData = [...FALLBACK_VARIABLES];
+let currentTab = "vector";
+let currentKind = "all";
+let currentLang = "ja";
+let selectedId = null;
+
+const bgLayer = document.getElementById("bgLayer");
+const sidebar = document.getElementById("sidebar");
+const itemListEl = document.getElementById("itemList");
+const detailPaneEl = document.getElementById("detailPane");
+const searchInput = document.getElementById("searchInput");
+const dictStatusText = document.getElementById("dictStatusText");
+const tooltipEl = document.getElementById("tooltip");
+
+document.getElementById("toggleSidebar").addEventListener("click", () => {
+  sidebar.classList.toggle("collapsed");
+});
+
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", () => {
+    const tab = item.dataset.tab;
+    switchTab(tab);
+  });
+});
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentKind = btn.dataset.kind;
+    renderList();
+  });
+});
+
+searchInput.addEventListener("input", renderList);
+
+// Tooltip logic
+document.addEventListener("mouseover", e => {
+  const target = e.target.closest("[data-tip]");
+  if (!target) return;
+  tooltipEl.textContent = target.dataset.tip;
+  tooltipEl.classList.add("show");
+});
+document.addEventListener("mousemove", e => {
+  if (!tooltipEl.classList.contains("show")) return;
+  const x = Math.min(e.clientX + 14, window.innerWidth - 280);
+  const y = Math.min(e.clientY + 14, window.innerHeight - 60);
+  tooltipEl.style.left = x + "px";
+  tooltipEl.style.top = y + "px";
+});
+document.addEventListener("mouseout", e => {
+  const target = e.target.closest("[data-tip]");
+  if (!target) return;
+  tooltipEl.classList.remove("show");
+});
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".nav-item").forEach(i => {
+    i.classList.toggle("active", i.dataset.tab === tab);
+  });
+  const meta = TAB_META[tab] || TAB_META.vector;
+  bgLayer.style.backgroundImage = `url('${meta.bg}')`;
+  document.getElementById("pageTitle").textContent = meta[currentLang] || meta.ja;
+
+  const refView = document.getElementById("referenceView");
+  const settingsView = document.getElementById("settingsView");
+  const termsView = document.getElementById("termsView");
+
+  refView.style.display = (tab === "settings" || tab === "terms") ? "none" : "grid";
+  settingsView.classList.toggle("active", tab === "settings");
+  termsView.classList.toggle("active", tab === "terms");
+
+  if (tab !== "settings" && tab !== "terms") {
+    renderList();
+  }
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById("pageTitle").textContent = TAB_META[currentTab][lang];
+  searchInput.placeholder = lang === "ja" ? "関数・変数名で絞り込み..." : "Filter functions & variables...";
+  updateStatusLabel();
+}
+
+function getCombinedData() {
+  return [...functionsData, ...variablesData];
+}
+
+function renderList() {
+  const q = searchInput.value.trim().toLowerCase();
+  const items = getCombinedData().filter(item => {
+    if (item.category !== currentTab) return false;
+    if (currentKind !== "all" && item.kind !== currentKind) return false;
+    if (!q) return true;
+    return (
+      item.name.toLowerCase().includes(q) ||
+      (item.summary || "").toLowerCase().includes(q) ||
+      (item.description || "").toLowerCase().includes(q)
+    );
+  });
+
+  itemListEl.innerHTML = "";
+  if (items.length === 0) {
+    itemListEl.innerHTML = '<div style="padding:18px;font-size:12.5px;color:var(--text-muted)">該当する項目がありません。</div>';
+    return;
+  }
+
+  if (!items.some(i => i.id === selectedId)) {
+    selectedId = items[0].id;
+  }
+
+  items.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "item-card" + (item.id === selectedId ? " selected" : "");
+    card.dataset.tip = item.summary || item.name;
+    const badgeClass = item.kind === "variable" ? "badge-var" : "badge-fn";
+    const badgeText = item.kind === "variable" ? "VAR" : "FUNC";
+    card.innerHTML = `
+      <div class="item-card-top">
+        <span class="item-name">${escapeHtml(item.name)}</span>
+        <span class="badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="item-summary">${escapeHtml(item.summary || "")}</div>
+    `;
+    card.addEventListener("click", () => {
+      selectedId = item.id;
+      document.querySelectorAll(".item-card").forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+      renderDetail(item, idx + 1);
+    });
+    itemListEl.appendChild(card);
+  });
+
+  const currentIdx = items.findIndex(i => i.id === selectedId);
+  if (currentIdx >= 0) {
+    renderDetail(items[currentIdx], currentIdx + 1);
+  }
+}
+
+function renderDetail(item, num) {
+  const numStr = String(num).padStart(2, "0");
+  const badgeClass = item.kind === "variable" ? "badge-var" : "badge-fn";
+  const badgeLabel = item.kind === "variable" ? "VARIABLE / var.unitydic" : "FUNCTION / function.unitydic";
+
+  detailPaneEl.innerHTML = `
+    <div class="watermark-num">${numStr}</div>
+    <span class="badge ${badgeClass}">${badgeLabel}</span>
+    <h2 class="detail-title">${escapeHtml(item.name)}</h2>
+    <div class="detail-sig">${escapeHtml(item.signature || "")}</div>
+
+    <div class="section-h"><span class="material-symbols-outlined">description</span> 解説</div>
+    <p class="detail-body">${escapeHtml(item.description || item.summary || "")}</p>
+
+    ${item.caution ? `
+    <div class="caution-box">
+      <span class="material-symbols-outlined" style="font-size:20px;flex-shrink:0">warning</span>
+      <div>${escapeHtml(item.caution)}</div>
+    </div>` : ""}
+
+    <div class="section-h"><span class="material-symbols-outlined">code</span> 実装例 (C#)</div>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)" data-tip="コードをクリップボードにコピー">
+        <span class="material-symbols-outlined" style="font-size:15px">content_copy</span> コピー
+      </button>
+      <pre class="code-block"><code>${escapeHtml(item.code || "")}</code></pre>
+    </div>
+  `;
+}
+
+function copyCode(btn) {
+  const code = btn.parentElement.querySelector("code").innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:15px">check</span> コピー完了';
+    setTimeout(() => {
+      btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:15px">content_copy</span> コピー';
+    }, 1400);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function updateStatusLabel(sourceLabel) {
+  const label = sourceLabel || (currentLang === "ja" ? "辞書" : "Dict");
+  dictStatusText.textContent = `${label}: 関数 ${functionsData.length} / 変数 ${variablesData.length}`;
+}
+
+async function loadExternalDictionaries() {
+  let loadedFn = false;
+  let loadedVar = false;
+  try {
+    const resFn = await fetch("./function.unitydic", { cache: "no-store" });
+    if (resFn.ok) {
+      const parsed = await resFn.json();
+      if (Array.isArray(parsed)) {
+        functionsData = parsed;
+        loadedFn = true;
+      }
+    }
+  } catch (_) {}
+
+  try {
+    const resVar = await fetch("./var.unitydic", { cache: "no-store" });
+    if (resVar.ok) {
+      const parsed = await resVar.json();
+      if (Array.isArray(parsed)) {
+        variablesData = parsed;
+        loadedVar = true;
+      }
+    }
+  } catch (_) {}
+
+  if (loadedFn && loadedVar) {
+    updateStatusLabel("外部辞書読込済");
+  } else if (loadedFn || loadedVar) {
+    updateStatusLabel("一部外部辞書");
+  } else {
+    updateStatusLabel("内蔵データ");
+  }
+  if (currentTab !== "settings" && currentTab !== "terms") {
+    renderList();
+  }
+}
+
+document.getElementById("fnFileInput").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (Array.isArray(parsed)) {
+        functionsData = parsed;
+        updateStatusLabel("ローカル読込");
+        renderList();
+      }
+    } catch (err) {
+      alert("function.unitydic のJSON形式を確認してください。");
+    }
+  };
+  reader.readAsText(file, "utf-8");
+});
+
+document.getElementById("varFileInput").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (Array.isArray(parsed)) {
+        variablesData = parsed;
+        updateStatusLabel("ローカル読込");
+        renderList();
+      }
+    } catch (err) {
+      alert("var.unitydic のJSON形式を確認してください。");
+    }
+  };
+  reader.readAsText(file, "utf-8");
+});
+
+// Init
+switchTab("vector");
+loadExternalDictionaries();
+</script>
+</body>
+</html>
